@@ -522,6 +522,13 @@ body.top-visible .chapters { top: calc(var(--bar-h) + var(--hdr-h)); }
 .event__play svg { width: 16px; height: 16px; margin-left: 3px; }
 .event:hover .event__play { transform: scale(1.1); background: rgba(184, 145, 58, 0.35); }
 
+/* ---------- récit de collection ---------- */
+.page-hero__ar { display: block; width: max-content; margin: 6px 0 0; font-family: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif; font-style: normal; font-size: clamp(30px, 3.4vw, 46px); color: var(--gold-light); line-height: 1.4; }
+.story { margin-top: 24px; }
+.story .lead { margin: 0 0 18px; font-style: italic; }
+.story__p { margin: 0 0 14px; }
+.split__text .story__p { margin: 0 0 14px; }
+
 /* ---------- événements : galerie et agrandissement ---------- */
 .ev-row { margin-bottom: clamp(70px, 9vw, 130px); }
 .chip--gold { display: flex; width: max-content; border-color: var(--gold); color: var(--gold-deep); margin-bottom: 16px; }

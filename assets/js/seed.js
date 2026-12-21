@@ -46,9 +46,30 @@ window.SM_UPDATE_2026_11 = {
   instagram: "https://www.instagram.com/samiramhaidiofficiel/"
 };
 
+/* Décembre 2026 : la collection 2026 reçoit son nom et son récit, Ward wa Leil.
+   Textes de la créatrice ; pièces vues sur 2M, au Festival Voix de Femmes et à Dubaï. */
+window.SM_UPDATE_2026_12 = {
+  collection: {
+    id: "col-2026", slug: "ward-wa-leil", name: "Ward wa Leil", nameAr: "ورد و ليل", year: "2026", season: "La Fleur et la Nuit",
+    status: "published", order: 0, categoryId: "cat-caftan",
+    cover: "assets/img/wwl-pois-podium.jpg", banner: "assets/img/wwl-fleur-brodee.jpg", coverBrief: "Visuel de campagne Ward wa Leil (paysage 16:9, 2400 px).",
+    heroVideo: "", heroVideoBrief: "Film de la collection Ward wa Leil, 15–20 s : lien YouTube ou MP4.",
+    teaser: "Il y a des fleurs qui ne s'ouvrent que la nuit. Des caftans brodés entièrement à la main, entre le blanc, le noir et le fleuri.",
+    story: "Il y a des fleurs qui ne s'ouvrent que la nuit.\n\nC'est de là qu'est née Ward wa Leil. D'une rencontre entre le blanc, le noir et le fleuri. Entre la lumière et le mystère. Entre la douceur et la force.\n\nUne collection de caftans travaillés et brodés entièrement à la main, dans des tissus et des matériaux haute couture.\n\nChaque fleur est brodée fil par fil, avec patience, avec amour, avec l'âme. Aucune pièce ne ressemble à une autre, parce qu'aucune femme ne ressemble à une autre.\n\nWard wa Leil, c'est pour la femme qui fleurit même dans la nuit. Celle qui n'a pas besoin de bruit pour être remarquée. Celle qui porte son élégance comme une évidence.\n\nBienvenue dans mon jardin de nuit.",
+    signature: "Samira Mhaidi",
+    looks: [
+      { id: "lk-wwl-1", name: "Fleur de nuit", image: "assets/img/evt-2m-pois.jpg", hoverImage: "assets/img/evt-vdf-pois.jpg", video: "", categoryId: "cat-caftan", description: "Blanc semé de pois noirs, fleurs noires brodées fil par fil et rehaussées de perles, ceinture bijou.", details: ["Brodé main", "Fleurs en relief", "Perles", "Ceinture bijou"], featured: true },
+      { id: "lk-wwl-2", name: "Nuit étoilée", image: "assets/img/wwl-nuit-etoilee.jpg", hoverImage: "assets/img/wwl-ceinture-noire.jpg", video: "assets/video/wwl-nuit-etoilee.mp4", categoryId: "cat-caftan", description: "Tulle noir semé de paillettes argentées, ceinture brodée de perles et manches évasées.", details: ["Tulle", "Paillettes", "Ceinture perlée"], featured: true },
+      { id: "lk-wwl-3", name: "Jardin de nuit", image: "assets/img/wwl-jardin-nuit.jpg", hoverImage: "", video: "", categoryId: "cat-caftan", description: "Fond blanc et dentelle florale noire brodée à la main sur toute la longueur, manches à pois.", details: ["Dentelle florale", "Broderie main", "Pois"], featured: true }
+    ]
+  },
+  message: "Nouvelle collection Ward wa Leil · La Fleur et la Nuit",
+  oldMessage: "Nouvelle collection Haute Couture 2026 — bientôt dévoilée"
+};
+
 window.SM_SEED = {
   version: 1,
-  appliedPatches: ["2026-11-medias"],
+  appliedPatches: ["2026-11-medias", "2026-12-ward-wa-leil"],
 
   settings: {
     brand: "Samira Mhaidi",
@@ -65,10 +86,9 @@ window.SM_SEED = {
     announcement: {
       enabled: true,
       speed: 38,
-      messages: window.SM_UPDATE_2026_11.messages.concat([
+      messages: [window.SM_UPDATE_2026_12.message].concat(window.SM_UPDATE_2026_11.messages, [
         "Rendez-vous privés ouverts à l'atelier de Casablanca",
         "Créations sur mesure · délai de confection de 8 à 12 semaines",
-        "Nouvelle collection Haute Couture 2026 — bientôt dévoilée",
         "Expédition internationale sur demande"
       ])
     },
@@ -138,19 +158,7 @@ window.SM_SEED = {
   ],
 
   collections: [
-    {
-      id: "col-2026", slug: "haute-couture-2026", name: "Haute Couture 2026", year: "2026", season: "Automne-Hiver",
-      status: "upcoming", order: 0, categoryId: "",
-      cover: "", coverBrief: "Visuel de campagne 2026 (paysage 16:9, 2400 px) : à fournir après le shooting.",
-      heroVideo: "", heroVideoBrief: "Teaser de la collection 2026, 10–15 s, boucle sans son.",
-      teaser: "La prochaine collection de la Maison, actuellement en préparation à l'atelier.",
-      story: "Nom, thème et récit de la collection à confirmer avec la créatrice.",
-      looks: [
-        { id: "lk-2026-1", name: "Look 01", image: "", brief: "Photo studio pleine silhouette, fond uni, format 2:3.", video: "", categoryId: "", description: "", details: [] },
-        { id: "lk-2026-2", name: "Look 02", image: "", brief: "Photo studio pleine silhouette, fond uni, format 2:3.", video: "", categoryId: "", description: "", details: [] },
-        { id: "lk-2026-3", name: "Look 03", image: "", brief: "Gros plan broderie, format 2:3.", video: "", categoryId: "", description: "", details: [] }
-      ]
-    },
+    window.SM_UPDATE_2026_12.collection,
     {
       id: "col-ame", slug: "l-ame-du-caftan", name: "L'Âme du Caftan", year: "2023", season: "Défilé",
       status: "published", order: 1, categoryId: "cat-defile",
@@ -234,6 +242,19 @@ window.SM_PATCHES = [
       const titles = new Set(S.timeline.map((t) => t.title));
       S.timeline = S.timeline.concat(clone(u.timeline.filter((t) => !titles.has(t.title))));
       if (!S.socials.instagram) S.socials.instagram = u.instagram;
+    }
+  },
+  {
+    id: "2026-12-ward-wa-leil",
+    apply(d, clone) {
+      const u = window.SM_UPDATE_2026_12, msgs = d.settings.announcement.messages;
+      const i = d.collections.findIndex((c) => c.id === u.collection.id);
+      /* Remplace la collection 2026 encore « en attente », sans toucher une version déjà retravaillée. */
+      if (i < 0) d.collections.unshift(clone(u.collection));
+      else if (d.collections[i].name === "Haute Couture 2026") d.collections[i] = clone(u.collection);
+      const j = msgs.indexOf(u.oldMessage);
+      if (j >= 0) msgs.splice(j, 1);
+      if (!msgs.includes(u.message)) msgs.unshift(u.message);
     }
   }
 ];

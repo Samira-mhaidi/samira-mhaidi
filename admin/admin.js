@@ -619,10 +619,12 @@
           <label class="fld"><span>Catégorie principale</span><select data-k="${P}.categoryId"><option value="">—</option>${D.categories.map((k) => `<option value="${k.id}" ${c.categoryId === k.id ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select></label>
           <label class="fld"><span>Ordre d'affichage</span><input type="number" data-type="num" data-k="${P}.order" value="${c.order || 0}"></label>
           <label class="fld full"><span>Accroche (cartes et menu)</span><textarea data-k="${P}.teaser" rows="2">${esc(c.teaser)}</textarea></label>
-          <label class="fld full"><span>Récit de la collection</span><textarea data-k="${P}.story" rows="4">${esc(c.story)}</textarea></label>
+          <label class="fld"><span>Nom en arabe (facultatif)</span><input type="text" dir="rtl" data-k="${P}.nameAr" value="${esc(c.nameAr || "")}" placeholder="ورد و ليل"></label>
+          <label class="fld"><span>Signature sous le récit (facultatif)</span><input type="text" data-k="${P}.signature" value="${esc(c.signature || "")}" placeholder="Samira Mhaidi"></label>
+          <label class="fld full"><span>Récit de la collection</span><textarea data-k="${P}.story" rows="9">${esc(c.story)}</textarea><small>Une ligne vide entre deux paragraphes. Le premier paragraphe sert de chapeau.</small></label>
         </div></div>
         <div class="card"><div class="card__head"><h2>Visuels de la collection</h2><p>Un emplacement vide affiche sur le site un bloc annoté décrivant le visuel attendu.</p></div><div class="card__body" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-          ${slot("Couverture", P + ".cover", "image")}${slot("Film / vidéo hero", P + ".heroVideo", "video")}
+          ${slot("Couverture (cartes)", P + ".cover", "image")}${slot("Film / vidéo hero", P + ".heroVideo", "video")}${slot("Bandeau page (paysage)", P + ".banner", "image")}
           <label class="fld" style="grid-column:1/-1"><span>Consigne si couverture absente</span><textarea data-k="${P}.coverBrief" rows="2">${esc(c.coverBrief || "")}</textarea></label>
           <label class="fld" style="grid-column:1/-1"><span>Consigne si vidéo absente</span><textarea data-k="${P}.heroVideoBrief" rows="2">${esc(c.heroVideoBrief || "")}</textarea></label>
         </div></div>

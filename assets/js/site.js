@@ -66,7 +66,11 @@
   function btn(label, href, mod, attrs) {
     return `<a class="btn ${mod || ""}" href="${esc(href)}" ${attrs || ""}><span class="fill"></span>${esc(label)}</a>`;
   }
-  const catName = (id) => (data.categories.find((c) => c.id === id) || {}).name || "";
+  /* Texte en paragraphes (lignes vides) ; le premier en chapeau. max : nombre de paragraphes affichés. */
+  function paras(text, max) {
+    const list = String(text || "").split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean).slice(0, max || undefined);
+    return list.map((p, i) => `<p class="${i === 0 ? "lead" : "story__p"}">${esc(p)}</p>`).join("");
+  }  const catName = (id) => (data.categories.find((c) => c.id === id) || {}).name || "";
   const waLink = (text) => `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(text || "Bonjour, je souhaite prendre rendez-vous avec la Maison Samira Mhaidi.")}`;
 
   function lookCard(l, i, opts) {
@@ -231,7 +235,7 @@
       ${rail(sel.map((l, i) => lookCard(l, i, { meta: "collection" })).join(""))}
       ${latest ? `<div class="wrap" style="margin-top:clamp(80px,10vw,150px)"><div class="split">
         <div class="split__media mask">${latest.cover ? media(latest.cover, latest.name) : ph("image", "Visuel de collection à fournir", latest.coverBrief)}</div>
-        <div class="split__text reveal"><span class="eyebrow muted">${esc(latest.season)} · ${esc(latest.year)}</span><h3 class="title">${esc(latest.name)}</h3><p class="lead">${esc(latest.story)}</p>
+        <div class="split__text reveal"><span class="eyebrow muted">${esc(latest.season)} · ${esc(latest.year)}</span><h3 class="title">${esc(latest.name)}</h3>${paras(latest.story, 2)}
           <div class="split__meta"><span class="chip">${latest.looks.length} looks</span>${latest.categoryId ? `<span class="chip">${esc(catName(latest.categoryId))}</span>` : ""}<span class="chip">Sur mesure</span></div>
           ${btn("Voir la collection", "collection.html?c=" + latest.slug)}
         </div></div></div>` : ""}
@@ -348,19 +352,24 @@
       cover = (looks.find((l) => l.image) || {}).image; video = ""; videoBrief = "Vidéo de présentation du catalogue (facultatif).";
     } else {
       coll = SM.findCollection(data, slug) || SM.publishedCollections(data).find((c) => c.status === "published");
-      looks = coll.looks; title = coll.name; eyebrow = `${coll.season} · ${coll.year}`; story = coll.story; cover = coll.cover; coverBrief = coll.coverBrief;
+      looks = coll.looks; title = coll.name; eyebrow = `${coll.season} · ${coll.year}`; story = coll.story; cover = coll.banner || coll.cover; coverBrief = coll.coverBrief;
       video = coll.heroVideo; videoBrief = coll.heroVideoBrief;
     }
     document.title = `${title} — ${S.brand}`;
+    /* Adresse canonique de la collection ou du catalogue affiché (référencement). */
+    const canon = document.createElement("link");
+    canon.rel = "canonical";
+    canon.href = "https://samiramhaidi.com/collection.html?" + (k ? "catalogue=" + encodeURIComponent(k.slug) : "c=" + encodeURIComponent(coll.slug));
+    document.head.appendChild(canon);
     $("[data-bind=page-hero]").innerHTML = `<div class="page-hero__media">${cover ? media(cover, title) : ph("image", "Visuel de collection à fournir", coverBrief, true)}</div>
-      <div class="wrap page-hero__content"><span class="eyebrow" style="color:var(--gold-light)">${esc(eyebrow)}</span><h1 class="display">${esc(title)}</h1></div>`;
+      <div class="wrap page-hero__content"><span class="eyebrow" style="color:var(--gold-light)">${esc(eyebrow)}</span><h1 class="display">${esc(title)}</h1>${coll && coll.nameAr ? `<p class="page-hero__ar" lang="ar" dir="rtl">${esc(coll.nameAr)}</p>` : ""}</div>`;
     $("[data-bind=histoire]").innerHTML = `<div class="wrap"><div class="split">
-      <div class="split__text reveal"><div class="s-head__num eyebrow">01 — L'histoire</div><h2 class="title">${esc(title)}</h2><p class="lead" style="margin-top:24px">${esc(story)}</p>
+      <div class="split__text reveal"><div class="s-head__num eyebrow">01 — L'histoire</div><h2 class="title">${esc(title)}</h2><div class="story">${paras(story)}</div>${coll && coll.signature ? `<div class="maison__sign"><span class="script">${esc(coll.signature)}</span><span class="eyebrow muted">Directrice artistique</span></div>` : ""}
       <div class="split__meta"><span class="chip">${looks.length} looks</span><span class="chip">Pièces uniques</span><span class="chip">Sur mesure</span></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap">${btn("Prendre rendez-vous", "contact.html?type=rdv&look=" + encodeURIComponent(title))}${k ? (k.pdf ? btn("Télécharger le PDF", SM.url(k.pdf), "btn--gold", `download="${esc(SM.slugify(k.name))}.pdf"`) : `<div style="width:100%;max-width:420px;margin-top:8px">${ph("pdf", "PDF à fournir", k.pdfBrief)}</div>`) : ""}</div></div>
       <div class="split__media mask">${looks[1] && looks[1].image ? media(looks[1].image, looks[1].name) : ph("image", "Visuel à fournir", "Photo d'ambiance de la collection.")}</div></div></div>`;
     $("[data-bind=lookbook]").innerHTML = `<div class="wrap">${sectionHead("02", "Lookbook", "Les <em>looks</em>", "Survolez pour animer, cliquez pour découvrir chaque pièce.")}<div class="lookbook">${looks.map((l, i) => lookCard(l, i)).join("")}</div></div>`;
-    $("[data-bind=film]").innerHTML = `<div class="wrap">${sectionHead("03", "Le film", "La collection <em>en mouvement</em>", "")}<div class="film reveal">${video ? media(video, "") : ph("video", "Vidéo à intégrer", videoBrief, true)}</div></div>`;
+    $("[data-bind=film]").innerHTML = `<div class="wrap">${sectionHead("03", "Le film", "La collection <em>en mouvement</em>", "")}<div class="film reveal">${video ? player(video, cover, title) : ph("video", "Vidéo à intégrer", videoBrief, true)}</div></div>`;
     $("[data-bind=rendez-vous]").innerHTML = rdvBlock("04 — Commander");
     const others = SM.publishedCollections(data).filter((c) => c !== coll && c.status === "published");
     $("[data-bind=autres]").innerHTML = `<div class="wrap">${sectionHead("", "Autres collections", "Poursuivre <em>la découverte</em>", "", true)}<div class="grid-looks" style="grid-template-columns:repeat(${Math.min(3, others.length)},minmax(0,1fr))">${others.slice(0, 3).map((c) => `<a class="look" href="collection.html?c=${c.slug}" data-cursor="Voir"><div class="look__media" style="aspect-ratio:4/5">${c.cover ? imgTag(c.cover, c.name, "look__main", "look") : ph("image", "Visuel à fournir", "")}</div><div class="look__info"><span class="look__name">${esc(c.name)}</span><span class="look__meta">${esc(c.year)}</span></div></a>`).join("")}</div></div>`;
